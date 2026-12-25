@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Cookies Dismiss",
+  "version": "0.1.0",
+  "description": "Reject optional cookies or hide recognised cookie banners, without auto-accepting.",
+  "permissions": ["storage", "activeTab"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Auto Cookies Dismiss", "default_popup": "popup.html" },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}
