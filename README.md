@@ -1,0 +1,1 @@
+# auto-cookies-dismiss-browser-extension
