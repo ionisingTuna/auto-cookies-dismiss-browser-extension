@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auto Cookies Dismiss</title>
+  <style>
+    :root { color-scheme: light dark; --surface: #f4f2ff; --card: #fff; --ink: #242044; --muted: #50496b; --line: #dcd6ed; --accent: #5434ad; }
+    @media (prefers-color-scheme: dark) { :root { --surface: #1e1932; --card: #27213d; --ink: #f6f1ff; --muted: #d2c7e4; --line: #514669; --accent: #bdadff; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 320px; padding: 16px; background: var(--surface); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    h1 { font-size: 17px; line-height: 1.2; margin: 0; }
+    .version { color: var(--muted); font-size: 12px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    section + section { margin-top: 10px; }
+    label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; font-weight: 650; }
+    input { accent-color: var(--accent); width: 18px; height: 18px; }
+    input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    p { color: var(--muted); margin: 5px 0 0; overflow-wrap: anywhere; }
+    output { display: block; font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 750; color: var(--accent); }
+    footer { margin-top: 12px; }
+  </style>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header><h1>Auto Cookies Dismiss</h1><span id="version" class="version"></span></header>
+  <main>
+    <section>
+      <label for="enabled">Dismiss banners on this site <input id="enabled" type="checkbox" disabled></label>
+      <p id="site" aria-live="polite">Checking this tab…</p>
+    </section>
+    <section>
+      <output id="count" aria-labelledby="count-label">0</output>
+      <p id="count-label">Banners handled on this browser</p>
+    </section>
+  </main>
+  <footer><p>Tries to reject optional cookies first. Hiding a banner does not set a consent choice.</p></footer>
+</body>
+</html>
