@@ -1,5 +1,11 @@
 # Auto Cookies Dismiss
 
+**Chrome extension · v0.1.1**
+
+[Watch the 15-second demo](promo.mp4) · [Before](screenshot-before.png) · [After](screenshot-after.png)
+
+![Popup showing the per-site switch and local counter](screenshot-popup.png)
+
 A small, independent Chrome extension that handles common cookie banners. It tries an explicit rejection or essential-only choice first and never deliberately clicks accept. When there's no clear reject button, it can hide a recognised banner if it can do so without guessing how to unlock the page. Hiding is cosmetic: it does not save a consent decision, delete cookies, or stop trackers.
 
 ## Install in Chrome
@@ -23,6 +29,14 @@ The extension needs access to HTTP and HTTPS pages to find banners. It stores on
 
 Open an issue in this repository with the site's hostname, steps to reproduce, Chrome version and what you expected. If useful, add a redacted screenshot of the banner. Do not share private URLs, cookie values or personal details.
 
-## Checks
+## Development
 
-Run `node --check content.js`, `node --check background.js` and `node --check popup.js`. The unpacked extension runs directly in Chrome without a build step. Run `node smoke-test.mjs` with Node.js 22 and a recent Chrome on Linux to test the sample consent layouts, per-site settings, counter and scroll restoration in a temporary browser profile. Set `CHROME` to the browser executable if it is not `google-chrome`.
+The unpacked extension runs straight from the source with no build or runtime dependencies. The JavaScript implementation uses typed JSDoc and TypeScript in strict checking mode. The only npm dependencies are developer tools.
+
+```sh
+npm ci
+npm run check
+npm test
+```
+
+Tests require Node.js 22 and a recent Chrome on Linux. They run with a fresh temporary profile and local fixtures for the consent layouts, per-site settings, counter and scroll restoration. Set `CHROME` to the browser executable if it is not `google-chrome`. GitHub Actions runs these same checks for pull requests and pushes to `main`.

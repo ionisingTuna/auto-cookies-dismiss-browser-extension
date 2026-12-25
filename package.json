@@ -1,0 +1,17 @@
+{
+  "name": "auto-cookies-dismiss-browser-extension",
+  "version": "0.1.1",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && node --check smoke-test.mjs",
+    "test": "node smoke-test.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "typescript": "5.9.3"
+  }
+}
