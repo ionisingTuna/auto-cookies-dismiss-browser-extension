@@ -33,10 +33,23 @@ pages.set('overlay', `<div id="onetrust-consent-sdk"><div class="onetrust-pc-dar
 const server = http.createServer((req, res) => {
   const name = req.url.slice(1);
   res.setHeader('content-type', 'text/html; charset=utf-8');
+  if (name === 'showcase') { res.end(demo); return; }
   const locked = name === 'overlay' ? ' style="overflow:hidden"' : '';
   res.end(`<!doctype html><body${locked}><main style="height:180vh"><button id="unrelated" onclick="window.accepted++">Accept all</button></main><script>window.rejected=0;window.accepted=0</script>${pages.get(name) || ''}`);
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const demo = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Weekend Journal | Local demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ed;color:#22382e;font:18px/1.5 system-ui,sans-serif}
+header,main{width:min(88%,850px);margin:auto}header{padding:26px 0;border-bottom:1px solid #c9c6b7;font-weight:700}
+main{padding:52px 0 160px}.eyebrow{font-size:14px;text-transform:uppercase;letter-spacing:.2em;color:#51614f}
+h1{font:58px/1.04 Georgia,serif;max-width:650px;margin:20px 0}.intro{max-width:570px}
+.panel{margin-top:28px;padding:24px 28px;border:1px solid #c9c6b7;background:#ebece0;border-radius:14px}.panel h2{margin:0}
+aside{position:fixed;bottom:20px;left:6%;right:6%;padding:22px 26px;background:#22382e;color:white;border-radius:14px;box-shadow:0 10px 28px #22382e45}
+aside p{margin:0 0 12px}button{border:1px solid #9caa9f;border-radius:8px;background:#36584a;color:white;padding:8px 12px;font:inherit;margin-right:8px}
+</style><header>Weekend Journal</header><main><p class="eyebrow">Local demo page</p><h1>A small guide to going outside</h1><p class="intro">A quiet start, a nearby green space and a little time with nothing on the calendar.</p><div class="panel"><h2>Take the longer path</h2><p>Pick a route you know, then make a turn you usually pass.</p></div></main>
+<aside id="cookie-banner"><p>We use cookies. Choose whether to allow optional cookies.</p><button onclick="window.rejected=true;this.closest('aside').remove()">Reject all</button><button>Accept all</button></aside></html>`;
+
 const base = `http://127.0.0.1:${server.address().port}`;
 const chrome = spawn(process.env.CHROME || 'google-chrome', [
   '--headless=new', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--remote-debugging-pipe',
@@ -133,8 +146,27 @@ try {
   await evaluate(popupTab, 'chrome.storage.local.set({disabledSites:[]})');
   await until(() => evaluate(tab, 'window.rejected === 1'), 'enable handles an existing banner');
   await until(() => evaluate(popupTab, `chrome.storage.local.get('handledTotal').then(v => v.handledTotal === ${expected + 1})`), 'count after re-enable');
+  if (process.env.SHOWCASE) {
+    const out = process.env.SHOWCASE;
+    await evaluate(popupTab, "chrome.storage.local.set({disabledSites:['127.0.0.1']})");
+    await tab.send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 630, deviceScaleFactor: 1, mobile: false });
+    await visit('showcase');
+    async function save(target, filename) {
+      const image = await target.send('Page.captureScreenshot', { format: 'png' });
+      await writeFile(path.join(out, filename), Buffer.from(image.data, 'base64'));
+    }
+    await save(tab, 'before.png');
+    await evaluate(popupTab, 'chrome.storage.local.set({disabledSites:[]})');
+    await until(() => evaluate(tab, 'window.rejected'), 'showcase rejects');
+    await save(tab, 'after.png');
+    await tab.send('Page.bringToFront');
+    await evaluate(popupTab, 'initialise()');
+    await until(() => evaluate(popupTab, "!document.querySelector('#enabled').disabled && document.querySelector('#site').textContent === '127.0.0.1'"), 'active website in popup');
+    await popupTab.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 330, deviceScaleFactor: 1, mobile: false });
+    await save(popupTab, 'popup.png');
+  }
   await popupTab.send('Emulation.setDeviceMetricsOverride', { width: 320, height: 330, deviceScaleFactor: 1, mobile: false });
-  await until(() => evaluate(popupTab, `document.querySelector('#count')?.textContent === '${expected + 1}'`), 'popup count');
+  if (!process.env.SHOWCASE) await until(() => evaluate(popupTab, `document.querySelector('#count')?.textContent === '${expected + 1}'`), 'popup count');
   if (process.env.SCREENSHOT) {
     const image = await popupTab.send('Page.captureScreenshot', { format: 'png' });
     await writeFile(process.env.SCREENSHOT, Buffer.from(image.data, 'base64'));
